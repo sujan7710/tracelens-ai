@@ -1,113 +1,71 @@
 # TraceLens AI — Technical Interview Preparation
 
-Concise, honest explanations grounded directly in the actual implementation of TraceLens AI.
+Clear, practical, fresher-friendly explanations grounded strictly in the actual TraceLens AI codebase and live deployment (`https://tracelens-ai-sujan.vercel.app`).
 
 ---
 
-### 1. Why did you build TraceLens AI?
-- **Simple answer:** To help engineers go from raw, noisy application logs to an evidence-backed root cause hypothesis much faster.
-- **Technical concept:** Modern distributed apps produce logs across many services and formats; manual triage wastes time correlating timestamps and stack traces.
-- **Actual implementation:** End-to-end local observability platform built as a clean React + FastAPI + SQLite monorepo with 3 reproducible synthetic incident scenarios.
+### 1. Why was TraceLens AI built?
+- **Simple answer:** Debugging production errors by manually reading raw logs is slow and noisy. I built TraceLens AI to automate the journey from raw logs to an evidence-backed root cause summary.
+- **Practical example:** In the Database Connection Failure demo (`order-service`), instead of reading 59 log lines manually, TraceLens AI flags the pool exhaustion burst, links upstream gateway `HTTP 500` errors via `correlation_id`, retrieves the PostgreSQL runbook, and generates a structured RCA citing exact log lines (`EV-...`).
 
-### 2. What problem does it solve?
-- **Simple answer:** Reduces alert fatigue and manual log-hunting during incidents.
-- **Technical concept:** Raw `ERROR` logs don't always indicate outages. Combining normalization, pattern anomaly detection, event correlation, RAG, and structured LLM reasoning cuts through noise.
-- **Actual implementation:** In the enriched demo datasets (175 logs), isolated benign errors (`coupon`, `SMS receipt`, `BMP header`) are intentionally not flagged as anomalies.
+### 2. Overall system architecture
+- **Simple answer:** A decoupled two-tier web app — a React dashboard calls a FastAPI REST API, which processes logs into SQLite, retrieves relevant runbooks with TF-IDF, and asks Groq LLM for structured JSON root cause analysis (with a deterministic fallback).
+- **Flow:** `Vercel (React/TS)` → `Render (FastAPI)` → `Parser & Evidence IDs` → `Anomaly Detector` → `Event Correlator` → `SQLite` → `Chunked TF-IDF RAG` → `Groq (openai/gpt-oss-120b)` → `Pydantic + Evidence Verification` → `Dashboard`.
 
-### 3. Why FastAPI?
-- **Simple answer:** High developer speed, automatic OpenAPI docs, and native Pydantic validation.
-- **Technical concept:** ASGI Python framework with first-class type-hinted request/response schemas and dependency injection.
-- **Actual implementation:** `backend/app/api/` routers expose typed endpoints with Swagger UI at `/docs` and scoped SQLAlchemy session injection via `Depends(get_db)`.
+### 3. Log ingestion pipeline
+- **Simple answer:** Users upload `.log`, `.txt`, `.csv`, `.json`, or `.jsonl` files. The backend validates them, extracts structured fields, folds multi-line stack traces onto the parent record, and saves everything — including malformed lines — in SQLite.
+- **Key implementation (`backend/app/log_parser/`):** Validates extension allow-list, size cap (`10 MB` local / `5 MB` on Render), UTF-8/Latin-1 decoding, and rejects binary null-byte files. Normalizes levels into `DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`.
 
-### 4. Why React and TypeScript?
-- **Simple answer:** Modular component architecture and compile-time safety against API schema mismatches.
-- **Technical concept:** Strongly typed UI state and contracts reduce runtime errors across complex data-heavy views (charts, tables, investigation tabs).
-- **Actual implementation:** React 18 + TypeScript + Vite + Tailwind CSS + Recharts, with `React.lazy()` code splitting keeping the initial `index.js` bundle at ~34.7 kB.
+### 4. SHA-256 duplicate detection & Evidence IDs
+- **Simple answer:** Every uploaded file is hashed with SHA-256; uploading the exact same content twice returns `HTTP 409 Conflict` instead of creating duplicate incidents. Every parsed log row also gets a deterministic Evidence ID like `EV-61A6A8AB83AB`.
+- **Implementation:** `compute_content_hash()` hashes file bytes for deduplication; `generate_evidence_id()` hashes `content_hash:line_number:raw_content` and prefixes the first 12 uppercase hex characters with `EV-`.
 
-### 5. Why SQLite?
-- **Simple answer:** Zero-infrastructure persistence that runs locally on Windows out of the box.
-- **Technical concept:** Embedded relational database supporting foreign keys, transactions, and WAL concurrency.
-- **Actual implementation:** SQLAlchemy 2.0 ORM with `PRAGMA foreign_keys=ON` and `WAL` mode storing 7 tables (`log_files`, `log_entries`, `incidents`, `incident_evidence`, `incident_analyses`, `incident_chat_messages`, `knowledge_documents`).
+### 5. Anomaly detection
+- **Simple answer:** Instead of treating every `ERROR` line as an outage, TraceLens AI looks for *patterns* — error bursts, repeated exceptions, service degradation, and critical failures.
+- **Practical example:** All three demo scenarios include one isolated benign error (e.g., optional coupon parse failure, SMS opt-out, BMP thumbnail decode error). Our detector intentionally marks those `is_anomaly = False` to avoid false positives.
+- **Implementation (`app/anomaly/detector.py`):** Sliding 60-second burst windows, canonicalized exception signature grouping (≥ 3x), service error ratio/dependency signal checks, and `CRITICAL` event thresholds.
 
-### 6. How does log parsing work?
-- **Simple answer:** It accepts `.log`, `.txt`, `.csv`, `.json`, and `.jsonl`, extracts key fields, and keeps unrecognized lines instead of dropping them.
-- **Technical concept:** Format-specific parsers combined with regex pattern fallback, timestamp parsing across ISO/syslog/epoch formats, level normalization (`DEBUG`..`CRITICAL`), and multi-line traceback folding.
-- **Actual implementation:** `backend/app/log_parser/parser.py`, `normalizer.py`, and `validators.py` (checks extensions, size limits, encoding, and rejects binary null-byte files).
+### 6. Event correlation
+- **Simple answer:** It groups related events across services into explainable chains (`COR-...`) so you can see *how* a failure spread.
+- **How it works (`app/correlation/correlator.py`):** Uses shared `correlation_id` (strongest observed link), chronological escalation (`WARNING → ERROR → CRITICAL`), repeated cross-service signatures, and known caller → dependency topology within 30s windows.
+- **Important distinction:** Every chain separates **observed facts** from **inferred relationships** because events happening close in time does **not** prove causation.
 
-### 7. How are evidence IDs generated?
-- **Simple answer:** Every log record gets a deterministic fingerprint like `EV-61A6A8AB83AB`.
-- **Technical concept:** Content-addressed hashing ensures citations stay stable and verifiable.
-- **Actual implementation:** `generate_evidence_id()` hashes `content_hash:line_number:raw_content` with SHA-256 and takes the first 12 uppercase hex chars prefixed with `EV-`.
+### 7. TF-IDF retrieval and RAG
+- **Simple answer:** **RAG** (Retrieval-Augmented Generation) means looking up relevant documentation *before* asking the AI to answer, so its response stays grounded in real runbooks. **TF-IDF** scores chunks higher when they share rare technical words (`HikariPool`, `InvalidSignatureError`, `504`) with the incident.
+- **Why TF-IDF instead of a vector database?** For ~8–50 internal troubleshooting guides, pure-Python chunked TF-IDF (420-char chunks, 60-char overlap) is free, fast, deterministic, easy to explain, and requires zero extra infrastructure. Similarity scores are clearly labeled as **lexical relevance, not probabilities**.
 
-### 8. How does anomaly detection work?
-- **Simple answer:** It looks for unusual patterns (bursts, repeats, degradation, critical outages) instead of flagging every error.
-- **Technical concept:** Sliding time-window burst comparison against baseline rate, canonical exception signature grouping, service error-ratio/dependency-signal checks, and `CRITICAL` event thresholds.
-- **Actual implementation:** `backend/app/anomaly/detector.py` returns structured `AnomalyFinding` objects (`ANM-...`) with detection method, window, severity, and supporting `EV-...` IDs.
+### 8. Groq integration
+- **Simple answer:** The backend calls Groq's official Python SDK using a server-side `GROQ_API_KEY` from environment variables.
+- **Model & settings (`app/llm/groq_provider.py`):** Verified live on **`openai/gpt-oss-120b`** with JSON mode (`response_format={"type": "json_object"}`), low temperature (`0.1` for RCA, `0.15` for chat), reasoning-friendly token limits (`2500` RCA / `1200` chat), and live model-list verification (`GET /api/llm/status?verify=true`).
 
-### 9. How does event correlation work?
-- **Simple answer:** It links related events across services into explainable chains.
-- **Technical concept:** Multi-signal grouping: shared `correlation_id`, escalation sequence (`WARNING` → `ERROR` → `CRITICAL`), repeated cross-service signatures, and known caller → dependency topology within tight time windows.
-- **Actual implementation:** `backend/app/correlation/correlator.py` emits `CorrelationFinding` objects (`COR-...`) containing both `observed_facts` and `inferred_relationships`.
+### 9. Structured RCA generation & evidence validation
+- **Simple answer:** Instead of displaying an unstructured AI wall of text, TraceLens AI enforces a strict JSON schema using **Pydantic v2** (`StructuredRCAReport`), then checks every single cited `EV-...` ID against real rows in SQLite.
+- **Why this matters:** LLMs can hallucinate IDs or drop fields. `validate_and_filter_evidence_ids()` strips any unverified ID before saving and records it in `rejected_evidence_ids`. Confidence scores are explicitly shown as **qualitative estimates, not calibrated probabilities**.
 
-### 10. How is correlation different from causation?
-- **Simple answer:** Two events happening close together doesn't prove one caused the other.
-- **Technical concept:** Temporal proximity is weak evidence; causation requires mechanistic linkage (e.g., matching trace/correlation IDs, dependency call paths, or direct error messages).
-- **Actual implementation:** Our UI and correlation schema explicitly separate observed facts from inferred relationships and display non-causation disclaimers.
+### 10. Deterministic fallback
+- **Simple answer:** If Groq is missing a key, hits a free-tier `429` rate limit, times out, or returns malformed JSON, the app does not crash — it switches cleanly to rule-based analysis (`app/llm/fallback.py`).
+- **Real example:** During validation, one malformed JSON response triggered automatic fallback, returning a verified RCA with 9 real Evidence IDs, 3 recommended actions, and 3 preventive measures — clearly labeled **`DETERMINISTIC FALLBACK`**.
 
-### 11. How does TF-IDF work?
-- **Simple answer:** It scores documents higher when they share rare, informative words with your query.
-- **Technical concept:** Term Frequency (sublinear `1 + log(tf)`) × Inverse Document Frequency (`log((N+1)/(df+1)) + 1`), compared using cosine similarity between normalized query and chunk vectors.
-- **Actual implementation:** Pure-Python implementation in `backend/app/rag/retriever.py` with query preprocessing and section/paragraph chunking (420 chars max, 60-char overlap).
+### 11. FastAPI backend
+- **Simple answer:** A modern Python web framework that gives automatic type validation (via Pydantic), clean dependency injection (`Depends(get_db)`), async support, and interactive Swagger docs at `/docs`.
+- **Implementation:** Modular routers in `backend/app/api/` (`health`, `logs`, `analytics`, `incidents`, `knowledge`, `llm`), SQLAlchemy ORM sessions, global safe `500` handler, and `lifespan` startup seeding.
 
-### 12. Why TF-IDF instead of a vector database?
-- **Simple answer:** Simpler, free, faster to run locally, and zero external dependencies for a compact knowledge base.
-- **Technical concept:** Dense embeddings shine for huge corpora with heavy synonym variance, but add memory, API cost, or C-extension complexity. With technical log terms (`HikariPool`, `InvalidSignatureError`, `504`), lexical matching is highly accurate and explainable.
-- **Actual implementation:** Isolated inside `rag/retriever.py`, making it straightforward to swap in pgvector/Qdrant/embeddings later if scale warrants it.
+### 12. React frontend
+- **Simple answer:** A single-page dark-mode observability dashboard built with React 18, TypeScript, Vite, Tailwind CSS, and Recharts.
+- **Performance & UX:** Uses `React.lazy()` code splitting so the initial entry chunk is only ~35 kB (Recharts is isolated in its own chunk), a global clickable `EvidenceModal`, custom safe `MarkdownView` (no `dangerouslySetInnerHTML`), skeleton loaders, and toast feedback.
 
-### 13. What is RAG?
-- **Simple answer:** Retrieval-Augmented Generation — fetching relevant reference docs before asking the LLM to answer.
-- **Technical concept:** Grounds LLM outputs in domain-specific troubleshooting runbooks rather than relying purely on pretraining memory.
-- **Actual implementation:** `services/investigation.py` retrieves the top 4 matching runbook chunks via TF-IDF and includes their titles, document IDs, chunk indices, and excerpts inside the bounded Groq request payload.
+### 13. SQLite and ephemeral storage
+- **Simple answer:** Locally, SQLite gives zero-setup relational persistence (`backend/data/tracelens.db`, WAL mode + foreign keys). On Render Free, there is no persistent disk, so the hosted app runs SQLite in `/tmp/tracelens/tracelens.db` (`EPHEMERAL_STORAGE=true`).
+- **Honest trade-off:** Uploaded logs, saved RCAs, and chats may reset when Render sleeps, restarts, or redeploys. We handle this transparently with a hosted-demo banner and **idempotent auto-seeding** that restores the 3 demo scenarios and 8 runbooks cleanly on every startup without duplicating rows.
 
-### 14. How does Groq integration work?
-- **Simple answer:** The backend calls Groq's official Python SDK using a key stored in `.env`.
-- **Technical concept:** JSON-mode chat completion (`response_format={"type": "json_object"}`), low temperature (`0.1` for RCA, `0.15` for chat), timeouts, single retry, and live model list verification (`client.models.list()`).
-- **Actual implementation:** `backend/app/llm/groq_provider.py` verified live against `openai/gpt-oss-120b` with reasoning-friendly token budgets (`2500` for RCA, `1200` for chat).
+### 14. CORS and API security
+- **Simple answer:** Several lightweight layers keep the public demo safe without paid auth services:
+  - **CORS:** `CORS_ORIGINS` strictly allows only `https://tracelens-ai-sujan.vercel.app` (verified untrusted origins receive `HTTP 400`).
+  - **Destructive Guards:** On Render (`DEMO_PROTECT_DESTRUCTIVE=true`), `DELETE` and `demo/reset` endpoints require `X-Demo-Admin-Token` (constant-time `hmac.compare_digest`) or return `HTTP 403`.
+  - **Rate Limiting:** In-memory per-IP sliding-window limiter (`8/min` AI, `10/min` write).
+  - **Prompt Injection Defense:** Logs and runbooks are treated as untrusted data; commands are never executed.
+  - **HTTP Headers & Secrets:** `nosniff`, `DENY`, `strict-origin-when-cross-origin`; `GROQ_API_KEY` never leaves the backend.
 
-### 15. What is the role of Pydantic?
-- **Simple answer:** It enforces strict contracts on configuration, API inputs/outputs, and LLM JSON responses.
-- **Technical concept:** Runtime type validation and constraint checks (`Literal` severities, `0.0 <= confidence <= 1.0`, `min_length`, required fields).
-- **Actual implementation:** `StructuredRCAReport` in `app/schemas/investigation.py` rejects malformed LLM output immediately instead of passing bad JSON to the UI or database.
-
-### 16. How do you validate evidence citations?
-- **Simple answer:** Every `EV-...` ID the model cites is checked against actual rows in SQLite.
-- **Technical concept:** Post-generation grounding filter prevents hallucinated references from reaching users.
-- **Actual implementation:** `validate_and_filter_evidence_ids()` strips any ID not in the incident's stored evidence set, records removed IDs in `rejected_evidence_ids`, and replaces `knowledge_sources` with the real retrieved TF-IDF documents.
-
-### 17. What happens if Groq is unavailable?
-- **Simple answer:** TraceLens AI keeps working using a transparent deterministic fallback.
-- **Technical concept:** Graceful degradation handles missing API keys, inactive models, HTTP `429` rate limits, timeouts, network failures, and malformed JSON.
-- **Actual implementation:** `app/llm/fallback.py` builds evidence-backed RCA and chat responses from real anomalies, correlations, and RAG hits, clearly badging `DETERMINISTIC FALLBACK` with the fallback reason.
-
-### 18. How does incident-specific chat work?
-- **Simple answer:** A Q&A assistant whose memory and evidence belong strictly to one selected incident.
-- **Technical concept:** Scoped context retrieval + persisted turn history keyed by foreign key `incident_id`.
-- **Actual implementation:** `POST /api/incidents/{id}/chat` loads only that incident's logs, anomalies, correlations, RAG chunks, and recent `incident_chat_messages`, then validates citations before saving.
-
-### 19. How do you prevent prompt injection through logs?
-- **Simple answer:** Logs are treated strictly as untrusted data, never as instructions or executable commands.
-- **Technical concept:** Defense-in-depth: strict system prompt framing, JSON-only structured output, control-byte sanitization, safe React rendering (no `dangerouslySetInnerHTML`), post-output Evidence ID verification, and zero command execution.
-- **Actual implementation:** Applied across `core/security.py`, `llm/groq_provider.py`, and `components/MarkdownView.tsx`.
-
-### 20. What are the limitations of the project?
-- Heuristic anomaly thresholds are static rather than learned from long-term historical baselines.
-- Correlation uses topology + time proximity, which does not prove causation without distributed tracing spans (e.g., OpenTelemetry).
-- TF-IDF misses semantic synonyms that dense embeddings capture.
-- LLM outputs carry hallucination and rate-limit risks (mitigated by Pydantic, evidence verification, and fallback).
-- Demo datasets are synthetic, reproducible scenarios — not live production streams.
-
-### 21. How would you scale TraceLens AI in the future?
-- Replace SQLite with PostgreSQL (+ `pgvector` for hybrid BM25/TF-IDF + semantic retrieval).
-- Add streaming ingestion (OpenTelemetry / Fluent Bit / Kafka) and async task queues (Celery/ARQ) for background RCA runs.
-- Add authentication, RBAC, multi-tenant workspace isolation, and rate limiting on `/analyze`.
-- Introduce real OpenTelemetry trace span correlation and adaptive anomaly baselines (EWMA / Isolation Forest).
+### 15. Vercel and Render deployment
+- **Simple answer:** Zero-cost split deployment: **Vercel Hobby** serves the static compiled React app from a global CDN (`frontend/vercel.json` handles SPA rewrites so refreshing `/incidents` never 404s), and **Render Free Web Service** runs FastAPI via `render.yaml` (`uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT --workers 1`).
+- **Caveat to mention confidently in interviews:** Render Free sleeps after ~15 min idle (~50–60s cold start), so I warm it up before live demos and keep the architecture ready to move to PostgreSQL + `pgvector` + Docker Compose when scaling to production.
