@@ -43,5 +43,7 @@ def health_check(db: Session = Depends(get_db)) -> HealthResponse:
         llm_configured=settings.groq_key_configured,
         llm_model=settings.groq_model,
         max_upload_size_mb=settings.max_upload_size_mb,
+        ephemeral_storage=settings.ephemeral_storage,
+        demo_protect_destructive=settings.demo_protect_destructive,
         version_note="TraceLens AI v0.1 — Demo Ready",
     )

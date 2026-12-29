@@ -30,14 +30,21 @@ class Settings(BaseSettings):
     # LLM / Groq Provider (backend-only secret)
     llm_provider: str = "groq"
     groq_api_key: str = ""
-    groq_model: str = "llama-3.3-70b-versatile"
+    groq_model: str = "openai/gpt-oss-120b"
     groq_timeout_seconds: int = 20
 
     # Database & Ingestion
     database_url: str = f"sqlite:///{(BACKEND_DIR / 'data' / 'tracelens.db').as_posix()}"
+    ephemeral_storage: bool = False
     max_upload_size_mb: int = 10
     max_log_entries_per_file: int = 10000
     auto_seed_demo_data: bool = True
+
+    # Public Demo Safeguards (disabled by default for local dev)
+    demo_protect_destructive: bool = False
+    demo_admin_token: str = ""
+    rate_limit_ai_per_minute: int = 30
+    rate_limit_write_per_minute: int = 30
 
     @property
     def cors_origins_list(self) -> List[str]:

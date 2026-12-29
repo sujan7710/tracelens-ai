@@ -49,6 +49,7 @@ export function App() {
   const [evidenceId, setEvidenceId] = useState<string | null>(null);
   const [refreshToken, setRefreshToken] = useState(0);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const [hideEphemeralNotice, setHideEphemeralNotice] = useState(false);
 
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState(false);
@@ -178,6 +179,20 @@ export function App() {
       healthError={healthError}
       llmStatus={llmStatus}
     >
+      {health?.ephemeral_storage && !hideEphemeralNotice && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+          <span>
+            <strong>Hosted Free Demo Notice:</strong> This deployment uses temporary SQLite storage. Uploaded files, saved RCA history, and chat threads may reset after server sleep, restart, or redeploy. The 3 demo scenarios re-seed automatically.
+          </span>
+          <button
+            onClick={() => setHideEphemeralNotice(true)}
+            className="shrink-0 rounded border border-amber-400/30 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/20"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       <Suspense fallback={<LoadingState label="Loading workspace..." />}>
         {activePage === "overview" && (
           <OverviewPage

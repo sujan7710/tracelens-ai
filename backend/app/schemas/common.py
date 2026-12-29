@@ -18,6 +18,8 @@ class HealthResponse(BaseModel):
     llm_configured: bool
     llm_model: str
     max_upload_size_mb: int
+    ephemeral_storage: bool = False
+    demo_protect_destructive: bool = False
     version_note: Optional[str] = None
 
 

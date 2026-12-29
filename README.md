@@ -168,6 +168,61 @@ Open **http://127.0.0.1:5173** in your browser. Interactive OpenAPI docs are ava
 
 ---
 
+## Free Cloud Deployment (Vercel + Render — ₹0/month)
+
+TraceLens AI is prepared for zero-cost public deployment using **Vercel Hobby** (static React frontend) and **Render Free Web Service** (FastAPI backend), with **Groq** handling LLM inference externally.
+
+### Suggested Public URLs (Including `sujan`)
+- **Frontend (Vercel):** `https://tracelens-ai-sujan.vercel.app`
+- **Backend (Render):** `https://tracelens-ai-sujan-api.onrender.com`
+
+### 1. Deploy Backend on Render (Free Web Service)
+1. Sign in to [Render](https://render.com) and create a **New → Web Service** (or **New → Blueprint** using [`render.yaml`](render.yaml)).
+2. Connect GitHub repository: **`sujan7710/tracelens-ai`**.
+3. Configure (if creating manually without Blueprint):
+   - **Root Directory:** *(leave blank — runs from repo root so `sample_logs/` is always found)*
+   - **Runtime:** `Python 3` (`PYTHON_VERSION=3.12.0`)
+   - **Plan:** **`Free`** (do **not** add a paid disk)
+   - **Build Command:** `pip install --no-cache-dir -r backend/requirements.txt`
+   - **Start Command:** `uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT --workers 1`
+   - **Health Check Path:** `/api/health`
+4. Set Environment Variables in the Render Dashboard:
+   - `APP_ENV=production`
+   - `LLM_PROVIDER=groq`
+   - `GROQ_API_KEY=<your_groq_api_key>` *(never commit this!)*
+   - `GROQ_MODEL=openai/gpt-oss-120b`
+   - `DATABASE_URL=sqlite:////tmp/tracelens/tracelens.db`
+   - `EPHEMERAL_STORAGE=true`
+   - `AUTO_SEED_DEMO_DATA=true`
+   - `MAX_UPLOAD_SIZE_MB=5`
+   - `MAX_LOG_ENTRIES_PER_FILE=5000`
+   - `DEMO_PROTECT_DESTRUCTIVE=true`
+   - `DEMO_ADMIN_TOKEN=<optional_strong_random_token>` *(if blank, delete/reset endpoints return `403` publicly)*
+   - `RATE_LIMIT_AI_PER_MINUTE=8`
+   - `RATE_LIMIT_WRITE_PER_MINUTE=10`
+   - `CORS_ORIGINS=https://tracelens-ai-sujan.vercel.app` *(exact Vercel URL, no trailing slash)*
+5. Deploy and verify `https://tracelens-ai-sujan-api.onrender.com/api/health` returns `"status": "ok"`.
+
+### 2. Deploy Frontend on Vercel (Hobby Free)
+1. Sign in to [Vercel](https://vercel.com) → **Add New → Project** → import **`sujan7710/tracelens-ai`**.
+2. Configure:
+   - **Project Name:** `tracelens-ai-sujan`
+   - **Root Directory:** `frontend`
+   - **Framework Preset:** `Vite`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+   - SPA fallback and security headers are pre-configured in [`frontend/vercel.json`](frontend/vercel.json).
+3. Add Environment Variable (do **NOT** add `GROQ_API_KEY` here!):
+   - `VITE_API_BASE_URL=https://tracelens-ai-sujan-api.onrender.com` *(no trailing slash)*
+4. Deploy, then double-check that `CORS_ORIGINS` on Render matches your exact final Vercel URL.
+
+### Free-Tier Hosting Limitations (Honest Disclosure)
+- **Cold-start delay:** Render Free spins down after ~15 minutes of inactivity; the first request after sleep takes ~50–60 seconds to wake up.
+- **Ephemeral SQLite storage:** Render Free has no persistent disk. Uploaded files, saved RCA history, and chat threads stored in `/tmp/tracelens/tracelens.db` are wiped on restarts, spin-downs, or redeploys. TraceLens AI displays a hosted-demo banner and automatically re-seeds the 3 demo scenarios and 8 runbooks idempotently on startup.
+- **Groq free-tier rate limits:** Public AI endpoints are rate-limited per IP and automatically fall back to deterministic analysis if Groq is rate-limited or unavailable.
+
+---
+
 ## Testing
 
 ```powershell

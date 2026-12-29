@@ -2,13 +2,14 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.security import sanitize_filename
+from app.core.rate_limit import get_client_ip, rate_limiter
+from app.core.security import require_destructive_access, sanitize_filename
 from app.log_parser.validators import FileValidationError, validate_knowledge_upload
 from app.models.entities import KnowledgeDocument
 from app.rag.retriever import rank_documents_tfidf
@@ -54,6 +55,7 @@ def get_knowledge_doc(doc_id: int, db: Session = Depends(get_db)) -> KnowledgeDo
 
 @router.post("/upload", response_model=KnowledgeDocumentRead, status_code=status.HTTP_201_CREATED)
 async def upload_knowledge_doc(
+    request: Request,
     file: UploadFile = File(...),
     title: Optional[str] = Form(default=None),
     category: str = Form(default="runbook"),
@@ -61,6 +63,7 @@ async def upload_knowledge_doc(
     db: Session = Depends(get_db),
 ) -> KnowledgeDocumentRead:
     settings = get_settings()
+    rate_limiter.check(f"write:{get_client_ip(request)}", settings.rate_limit_write_per_minute)
     raw_bytes = await file.read()
     safe_name = sanitize_filename(file.filename or "document.md")
     try:
@@ -110,7 +113,12 @@ def create_knowledge_doc(
 
 
 @router.delete("/{doc_id}", response_model=MessageResponse)
-def delete_knowledge_doc(doc_id: int, db: Session = Depends(get_db)) -> MessageResponse:
+def delete_knowledge_doc(
+    request: Request,
+    doc_id: int,
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    require_destructive_access(request)
     doc = db.get(KnowledgeDocument, doc_id)
     if doc is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Knowledge document not found.")

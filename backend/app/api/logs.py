@@ -3,11 +3,14 @@ from __future__ import annotations
 import math
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
 from sqlalchemy import asc, desc, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import get_client_ip, rate_limiter
+from app.core.security import require_destructive_access
 from app.log_parser.validators import FileValidationError
 from app.models.entities import LogEntry, LogFile
 from app.schemas.common import MessageResponse
@@ -44,9 +47,12 @@ def _to_entry_read(entry: LogEntry, filename: Optional[str] = None) -> LogEntryR
 
 @router.post("/upload", response_model=LogUploadResponse, status_code=status.HTTP_201_CREATED)
 async def upload_log_file(
+    request: Request,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
 ) -> LogUploadResponse:
+    settings = get_settings()
+    rate_limiter.check(f"write:{get_client_ip(request)}", settings.rate_limit_write_per_minute)
     raw_bytes = await file.read()
     try:
         log_file, anomalies_detected, incidents_created = ingest_log_bytes(
@@ -78,7 +84,12 @@ def list_log_files(db: Session = Depends(get_db)) -> list[LogFileRead]:
 
 
 @router.delete("/files/{file_id}", response_model=MessageResponse)
-def delete_log_file(file_id: int, db: Session = Depends(get_db)) -> MessageResponse:
+def delete_log_file(
+    request: Request,
+    file_id: int,
+    db: Session = Depends(get_db),
+) -> MessageResponse:
+    require_destructive_access(request)
     log_file = db.get(LogFile, file_id)
     if log_file is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Log file not found.")
@@ -164,8 +175,14 @@ def list_demo_scenarios() -> list[dict[str, str]]:
 
 
 @router.post("/demo/reset")
-def reset_demo_datasets(db: Session = Depends(get_db)) -> dict[str, int]:
+def reset_demo_datasets(
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict[str, int]:
     """Refresh all demo scenarios and seeded knowledge runbooks (useful after scenario updates)."""
+    require_destructive_access(request)
+    settings = get_settings()
+    rate_limiter.check(f"write:{get_client_ip(request)}", settings.rate_limit_write_per_minute)
     return reset_demo_data(db)
 
 

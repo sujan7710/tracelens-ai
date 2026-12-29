@@ -2,11 +2,13 @@ from __future__ import annotations
 
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import desc, func, or_, select
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
+from app.core.rate_limit import get_client_ip, rate_limiter
 from app.models.entities import Incident, IncidentEvidence, KnowledgeDocument, LogEntry
 from app.rag.retriever import rank_documents_tfidf
 from app.schemas.incidents import (
@@ -177,12 +179,16 @@ def update_incident(
 
 @router.post("/{incident_id}/analyze", response_model=InvestigationResponse)
 def analyze_incident(
+    request: Request,
     incident_id: int,
     force: bool = Query(default=False, description="Force a fresh investigation instead of returning latest cached analysis."),
     db: Session = Depends(get_db),
 ) -> InvestigationResponse:
+    settings = get_settings()
+    rate_limiter.check(f"ai:{get_client_ip(request)}", settings.rate_limit_ai_per_minute)
     inc = _get_incident_or_404(db, incident_id)
-    return run_incident_investigation(db, inc, force=force)
+    effective_force = False if (force and settings.demo_protect_destructive) else force
+    return run_incident_investigation(db, inc, force=effective_force)
 
 
 @router.get("/{incident_id}/analysis", response_model=InvestigationResponse)
@@ -231,9 +237,12 @@ def list_incident_chat(
 
 @router.post("/{incident_id}/chat", response_model=InvestigationChatResponse)
 def post_incident_chat(
+    request: Request,
     incident_id: int,
     payload: InvestigationChatRequest,
     db: Session = Depends(get_db),
 ) -> InvestigationChatResponse:
+    settings = get_settings()
+    rate_limiter.check(f"ai:{get_client_ip(request)}", settings.rate_limit_ai_per_minute)
     inc = _get_incident_or_404(db, incident_id)
     return ask_incident_chat(db, inc, payload.question)

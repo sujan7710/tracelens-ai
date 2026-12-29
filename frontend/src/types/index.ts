@@ -20,6 +20,8 @@ export interface HealthResponse {
   llm_configured: boolean;
   llm_model: string;
   max_upload_size_mb: number;
+  ephemeral_storage?: boolean;
+  demo_protect_destructive?: boolean;
   version_note?: string;
 }
 

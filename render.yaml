@@ -1,0 +1,45 @@
+# Render Blueprint for TraceLens AI Backend (Free Web Service — zero paid resources)
+# Runs from repository root so sample_logs/ is always available for idempotent seeding.
+services:
+  - type: web
+    name: tracelens-ai-sujan-api
+    runtime: python
+    plan: free
+    region: singapore
+    autoDeploy: true
+    buildCommand: pip install --no-cache-dir -r backend/requirements.txt
+    startCommand: uvicorn --app-dir backend app.main:app --host 0.0.0.0 --port $PORT --workers 1
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: APP_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: GROQ_TIMEOUT_SECONDS
+        value: "25"
+      - key: DATABASE_URL
+        value: sqlite:////tmp/tracelens/tracelens.db
+      - key: EPHEMERAL_STORAGE
+        value: "true"
+      - key: AUTO_SEED_DEMO_DATA
+        value: "true"
+      - key: MAX_UPLOAD_SIZE_MB
+        value: "5"
+      - key: MAX_LOG_ENTRIES_PER_FILE
+        value: "5000"
+      - key: DEMO_PROTECT_DESTRUCTIVE
+        value: "true"
+      - key: DEMO_ADMIN_TOKEN
+        sync: false
+      - key: RATE_LIMIT_AI_PER_MINUTE
+        value: "8"
+      - key: RATE_LIMIT_WRITE_PER_MINUTE
+        value: "10"
+      - key: CORS_ORIGINS
+        sync: false
