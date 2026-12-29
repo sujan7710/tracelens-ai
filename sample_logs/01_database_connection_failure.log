@@ -1,0 +1,61 @@
+2026-12-29T08:00:00.000Z | INFO | api-gateway | Request processed successfully duration_ms=28 | correlation_id=req-db-base-1000
+2026-12-29T08:00:15.000Z | INFO | order-service | Request processed successfully duration_ms=31 | correlation_id=req-db-base-1001
+2026-12-29T08:00:30.000Z | INFO | inventory-service | Request processed successfully duration_ms=34 | correlation_id=req-db-base-1002
+2026-12-29T08:00:45.000Z | INFO | billing-service | Request processed successfully duration_ms=37 | correlation_id=req-db-base-1003
+2026-12-29T08:01:00.000Z | INFO | api-gateway | Request processed successfully duration_ms=40 | correlation_id=req-db-base-1004
+2026-12-29T08:01:15.000Z | INFO | order-service | Request processed successfully duration_ms=43 | correlation_id=req-db-base-1005
+2026-12-29T08:01:30.000Z | INFO | inventory-service | Request processed successfully duration_ms=46 | correlation_id=req-db-base-1006
+2026-12-29T08:01:45.000Z | INFO | billing-service | Order lookup completed in 42ms (cache hit) | correlation_id=req-db-base-1007
+2026-12-29T08:02:00.000Z | INFO | api-gateway | Request processed successfully duration_ms=52 | correlation_id=req-db-base-1008
+2026-12-29T08:02:15.000Z | INFO | order-service | Request processed successfully duration_ms=55 | correlation_id=req-db-base-1009
+2026-12-29T08:02:30.000Z | INFO | inventory-service | Request processed successfully duration_ms=58 | correlation_id=req-db-base-1010
+2026-12-29T08:02:45.000Z | DEBUG | order-service | Pool heartbeat ok (active=4/20, idle=16) | correlation_id=req-db-base-1011
+2026-12-29T08:03:00.000Z | INFO | api-gateway | Request processed successfully duration_ms=64 | correlation_id=req-db-base-1012
+2026-12-29T08:03:15.000Z | INFO | order-service | Request processed successfully duration_ms=67 | correlation_id=req-db-base-1013
+2026-12-29T08:03:30.000Z | ERROR | billing-service | Failed to parse optional promo coupon header for guest checkout | correlation_id=req-db-base-1014
+2026-12-29T08:03:45.000Z | INFO | billing-service | Request processed successfully duration_ms=33 | correlation_id=req-db-base-1015
+2026-12-29T08:04:00.000Z | INFO | api-gateway | Request processed successfully duration_ms=36 | correlation_id=req-db-base-1016
+2026-12-29T08:04:15.000Z | INFO | order-service | Request processed successfully duration_ms=39 | correlation_id=req-db-base-1017
+2026-12-29T08:05:00.000Z | INFO | order-service | Starting hourly order reconciliation batch job | correlation_id=req-db-batch-1
+2026-12-29T08:05:10.000Z | WARNING | inventory-service | Slow query detected on inventory_reservations duration_ms=2840 | correlation_id=req-db-2001
+2026-12-29T08:05:18.000Z | WARNING | order-service | Database connection pool utilization elevated (active=15/20, waiting=1) | correlation_id=req-db-2002
+2026-12-29T08:05:26.000Z | WARNING | inventory-service | Slow query detected on inventory_reservations duration_ms=3420 | correlation_id=req-db-2003
+2026-12-29T08:05:34.000Z | WARNING | order-service | Database connection pool utilization high (active=18/20, waiting=5) | correlation_id=req-db-2004
+2026-12-29T08:05:42.000Z | WARNING | billing-service | Database connection acquisition took 1890ms | correlation_id=req-db-2005
+2026-12-29T08:05:50.000Z | WARNING | order-service | Database connection pool utilization critical (active=19/20, waiting=9) | correlation_id=req-db-2006
+2026-12-29T08:05:56.000Z | INFO | ops-monitor | Snapshot triggered: active_pg_backends=94/100, idle_in_transaction=14 | correlation_id=req-db-mon-1
+2026-12-29T08:06:05.000Z | ERROR | order-service | Database connection pool exhausted while executing INSERT INTO orders | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3001
+  Caused by: org.postgresql.util.PSQLException: FATAL: too many connections for role "orders_app"
+  at org.postgresql.core.v3.ConnectionFactoryImpl.readStartupMessage(ConnectionFactoryImpl.java:682)
+2026-12-29T08:06:06.000Z | ERROR | api-gateway | Upstream HTTP 500 returned from POST /api/v1/orders: database connection acquisition failed | exception=UpstreamServiceException: order-service returned 500 | correlation_id=req-db-3001
+2026-12-29T08:06:09.000Z | ERROR | order-service | Database connection pool exhausted while executing UPDATE inventory_locks | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3002
+2026-12-29T08:06:10.000Z | ERROR | api-gateway | Upstream HTTP 500 returned from POST /api/v1/orders: database connection acquisition failed | exception=UpstreamServiceException: order-service returned 500 | correlation_id=req-db-3002
+2026-12-29T08:06:13.000Z | ERROR | order-service | Failed to commit transaction for order_id=ORD-89241 | exception=OperationalError: FATAL: remaining connection slots are reserved for non-replication superuser connections | correlation_id=req-db-3003
+2026-12-29T08:06:16.000Z | ERROR | billing-service | Database connection pool exhausted during invoice persistence | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3004
+2026-12-29T08:06:18.000Z | ERROR | api-gateway | Upstream HTTP 500 returned from POST /api/v1/invoices: database connection acquisition failed | exception=UpstreamServiceException: billing-service returned 500 | correlation_id=req-db-3004
+2026-12-29T08:06:22.000Z | ERROR | order-service | Database connection pool exhausted while executing SELECT * FROM orders | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3005
+2026-12-29T08:06:25.000Z | ERROR | inventory-service | Unable to acquire PostgreSQL connection for reservation check | exception=OperationalError: FATAL: too many connections for role inventory_app | correlation_id=req-db-3006
+2026-12-29T08:06:28.000Z | ERROR | order-service | Database connection pool exhausted while executing INSERT INTO order_items | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3007
+2026-12-29T08:06:31.000Z | ERROR | api-gateway | Upstream HTTP 500 returned from POST /api/v1/orders: database connection acquisition failed | exception=UpstreamServiceException: order-service returned 500 | correlation_id=req-db-3007
+2026-12-29T08:06:35.000Z | CRITICAL | order-service | Readiness probe failed: unable to connect to primary PostgreSQL database at db-prod-01:5432 | correlation_id=req-db-3008
+2026-12-29T08:06:37.000Z | WARNING | api-gateway | Routing fallback triggered for /api/v1/orders due to unhealthy upstream order-service | correlation_id=req-db-3008
+2026-12-29T08:06:42.000Z | ERROR | billing-service | Database connection pool exhausted during payment ledger write | exception=OperationalError: too many connections for role billing_app | correlation_id=req-db-3009
+2026-12-29T08:06:46.000Z | ERROR | order-service | Database connection pool exhausted while executing INSERT INTO orders | exception=SQLException: HikariPool-1 - Connection is not available, request timed out after 5000ms | correlation_id=req-db-3010
+2026-12-29T08:06:49.000Z | ERROR | api-gateway | Upstream HTTP 500 returned from POST /api/v1/orders: database connection acquisition failed | exception=UpstreamServiceException: order-service returned 500 | correlation_id=req-db-3010
+2026-12-29T08:06:54.000Z | ERROR | inventory-service | Failed to release lock row on inventory_reservations | exception=OperationalError: FATAL: too many connections for role inventory_app | correlation_id=req-db-3011
+2026-12-29T08:06:58.000Z | ERROR | order-service | Reconciliation batch aborted due to connection acquisition failure | exception=SQLException: HikariPool-1 - Connection is not available | correlation_id=req-db-batch-1
+2026-12-29T08:07:02.000Z | WARNING | ops-monitor | Alert fired: PrimaryDBPoolExhaustion (error_rate=78%, waiting_threads=19) | correlation_id=req-db-mon-2
+2026-12-29T08:07:06.000Z | ERROR | api-gateway | HTTP 500 response emitted to client checkout flow | exception=UpstreamServiceException: order-service returned 500 | correlation_id=req-db-3012
+2026-12-29T08:07:10.000Z | CRITICAL | billing-service | Database write pipeline stalled: primary PostgreSQL rejected new sessions | correlation_id=req-db-3013
+2026-12-29T08:07:15.000Z | INFO | ops-monitor | Diagnostic snapshot captured: 16 idle-in-transaction sessions originated from batch worker order-reconcile-02 | correlation_id=req-db-mon-3
+2026-12-29T08:08:00.000Z | INFO | ops-monitor | Terminated 16 stale idle-in-transaction PostgreSQL sessions from order-reconcile-02 | correlation_id=req-db-rec-1
+2026-12-29T08:08:12.000Z | INFO | order-service | Connection pool pressure receding (active=11/20, waiting=0) | correlation_id=req-db-rec-2
+2026-12-29T08:08:25.000Z | INFO | billing-service | Database connection acquired in 18ms; ledger writes resumed | correlation_id=req-db-rec-3
+2026-12-29T08:08:35.000Z | INFO | inventory-service | Reservation queries returned to nominal latency duration_ms=34 | correlation_id=req-db-rec-4
+2026-12-29T08:08:45.000Z | INFO | order-service | Readiness probe passed; primary PostgreSQL connectivity restored | correlation_id=req-db-rec-5
+2026-12-29T08:09:00.000Z | INFO | api-gateway | Traffic routing restored to order-service (HTTP 200 rate=99.8%) | correlation_id=req-db-rec-6
+2026-12-29T08:09:15.000Z | INFO | order-service | Order checkout latency stabilized duration_ms=46 | correlation_id=req-db-rec-7
+2026-12-29T08:09:30.000Z | INFO | billing-service | Queued invoice retries drained successfully (count=4) | correlation_id=req-db-rec-8
+2026-12-29T08:09:45.000Z | INFO | ops-monitor | PrimaryDBPoolExhaustion alert resolved; active_pg_backends=24/100 | correlation_id=req-db-rec-9
+2026-12-29T08:09:55.000Z | INFO | order-service | Pool heartbeat ok (active=5/20, idle=15) | correlation_id=req-db-rec-10
+malformed diagnostic footer without timestamp or level marker

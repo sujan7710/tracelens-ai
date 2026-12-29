@@ -1,0 +1,451 @@
+[
+  {
+    "timestamp": "2026-12-29T09:00:00.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2000",
+    "message": "Token verification succeeded duration_ms=12"
+  },
+  {
+    "timestamp": "2026-12-29T09:00:18.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2001",
+    "message": "Authenticated API request completed status=200 duration_ms=32"
+  },
+  {
+    "timestamp": "2026-12-29T09:00:36.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2002",
+    "message": "Token verification succeeded duration_ms=14"
+  },
+  {
+    "timestamp": "2026-12-29T09:00:54.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2003",
+    "message": "Authenticated API request completed status=200 duration_ms=34"
+  },
+  {
+    "timestamp": "2026-12-29T09:01:12.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2004",
+    "message": "Token verification succeeded duration_ms=16"
+  },
+  {
+    "timestamp": "2026-12-29T09:01:30.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2005",
+    "message": "Authenticated API request completed status=200 duration_ms=36"
+  },
+  {
+    "timestamp": "2026-12-29T09:01:48.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2006",
+    "message": "Token verification succeeded duration_ms=18"
+  },
+  {
+    "timestamp": "2026-12-29T09:02:06.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2007",
+    "message": "Authenticated API request completed status=200 duration_ms=38"
+  },
+  {
+    "timestamp": "2026-12-29T09:02:24.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2008",
+    "message": "Token verification succeeded duration_ms=13"
+  },
+  {
+    "timestamp": "2026-12-29T09:02:42.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2009",
+    "message": "Authenticated API request completed status=200 duration_ms=40"
+  },
+  {
+    "timestamp": "2026-12-29T09:03:00.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2010",
+    "message": "Token verification succeeded duration_ms=15"
+  },
+  {
+    "timestamp": "2026-12-29T09:03:18.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2011",
+    "message": "Authenticated API request completed status=200 duration_ms=31"
+  },
+  {
+    "timestamp": "2026-12-29T09:03:36.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2012",
+    "message": "Token verification succeeded duration_ms=17"
+  },
+  {
+    "timestamp": "2026-12-29T09:03:54.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2013",
+    "message": "Authenticated API request completed status=200 duration_ms=33"
+  },
+  {
+    "timestamp": "2026-12-29T09:04:12.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-base-2014",
+    "message": "Token verification succeeded duration_ms=12"
+  },
+  {
+    "timestamp": "2026-12-29T09:04:30.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-base-2015",
+    "message": "Authenticated API request completed status=200 duration_ms=35"
+  },
+  {
+    "timestamp": "2026-12-29T09:04:55.000Z",
+    "level": "ERROR",
+    "service": "user-profile-service",
+    "correlation_id": "req-auth-iso-1",
+    "message": "Avatar thumbnail resize failed for optional legacy image format",
+    "exception": "ImageDecodeError: Unsupported BMP header"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:00.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rot-1",
+    "message": "JWKS key rotation started: activating kid=key-2026-12"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:08.000Z",
+    "level": "WARN",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3001",
+    "message": "Elevated failed login attempts detected from source_ip=198.51.100.42 (attempts=14/min)",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:12.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3002",
+    "message": "401 Unauthorized: Invalid credentials for user=admin_ops@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:14.000Z",
+    "level": "ERROR",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3002",
+    "message": "Rejected login request with HTTP 401 from source_ip=198.51.100.42",
+    "exception": "HttpUnauthorizedError: Downstream auth-service rejected request",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:17.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3003",
+    "message": "401 Unauthorized: Invalid credentials for user=deploy_bot@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:19.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3004",
+    "message": "401 Unauthorized: Invalid credentials for user=finance_svc@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:22.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3005",
+    "message": "401 Unauthorized: Invalid credentials for user=root_admin@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:25.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3006",
+    "message": "401 Unauthorized: Invalid credentials for user=ci_runner@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:28.000Z",
+    "level": "ERROR",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3006",
+    "message": "Rejected login request with HTTP 401 from source_ip=198.51.100.42",
+    "exception": "HttpUnauthorizedError: Downstream auth-service rejected request",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:31.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3007",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:34.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3008",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:37.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3009",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:40.000Z",
+    "level": "ERROR",
+    "service": "order-service",
+    "correlation_id": "req-auth-3009",
+    "message": "Order API denied request due to invalid bearer token signature",
+    "exception": "UnauthorizedDependencyError: auth-service token validation failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:43.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3010",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:46.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3011",
+    "message": "401 Unauthorized: Invalid credentials for user=billing_ops@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:49.000Z",
+    "level": "WARNING",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3012",
+    "message": "Rate limit threshold reached for source_ip=198.51.100.42; returning 429 Too Many Requests",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:52.000Z",
+    "level": "WARNING",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3013",
+    "message": "Rate limit threshold reached for source_ip=198.51.100.42; returning 429 Too Many Requests",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:55.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3014",
+    "message": "401 Unauthorized: Invalid credentials for user=support_lead@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:06:58.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3015",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:01.000Z",
+    "level": "WARNING",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3016",
+    "message": "Rate limit threshold reached for source_ip=198.51.100.42; returning 429 Too Many Requests",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:05.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3017",
+    "message": "401 Unauthorized: Invalid credentials for user=sec_audit@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:08.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3018",
+    "message": "401 Unauthorized: Invalid credentials for user=db_admin@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:11.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3019",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:15.000Z",
+    "level": "ERROR",
+    "service": "order-service",
+    "correlation_id": "req-auth-3019",
+    "message": "Order API denied request due to invalid bearer token signature",
+    "exception": "UnauthorizedDependencyError: auth-service token validation failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:20.000Z",
+    "level": "CRITICAL",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3020",
+    "message": "Authentication failure spike exceeded alert threshold (82 failures in 60s); brute-force protection engaged",
+    "exception": "SecurityAlert: BruteForceThresholdExceeded",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:26.000Z",
+    "level": "WARNING",
+    "service": "ops-monitor",
+    "correlation_id": "req-auth-mon-1",
+    "message": "AuthAnomaly alert triggered on auth-service (failed_ratio=68%, legacy_kid_errors=6)"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:35.000Z",
+    "level": "ERROR",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-3021",
+    "message": "HTTP 429 Too Many Requests enforced on POST /api/v1/login for 198.51.100.42",
+    "exception": "RateLimitExceededError: Login rate quota exhausted",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:42.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3022",
+    "message": "401 Unauthorized: Invalid credentials for user=admin_ops@corp.local",
+    "exception": "AuthError: InvalidPasswordHash",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:07:50.000Z",
+    "level": "ERROR",
+    "service": "auth-service",
+    "correlation_id": "req-auth-3023",
+    "message": "JWT validation failed: invalid token signature for kid=key-2026-11",
+    "exception": "InvalidSignatureError: Signature verification failed"
+  },
+  {
+    "timestamp": "2026-12-29T09:08:00.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-1",
+    "message": "Temporary WAF block applied to source_ip=198.51.100.42 for 30m",
+    "source_ip": "198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:08:15.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-2",
+    "message": "Legacy verification key kid=key-2026-11 republished to JWKS grace cache for 24h"
+  },
+  {
+    "timestamp": "2026-12-29T09:08:35.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-3",
+    "message": "JWT verification succeeded for active and grace-window signing keys"
+  },
+  {
+    "timestamp": "2026-12-29T09:08:50.000Z",
+    "level": "INFO",
+    "service": "order-service",
+    "correlation_id": "req-auth-rec-4",
+    "message": "Order API token validation recovered (success_rate=99.9%)"
+  },
+  {
+    "timestamp": "2026-12-29T09:09:05.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-rec-5",
+    "message": "Rate limit counters normalized; normal login throughput restored"
+  },
+  {
+    "timestamp": "2026-12-29T09:09:25.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-6",
+    "message": "Failed authentication rate returned to baseline (1.2 failures/min)"
+  },
+  {
+    "timestamp": "2026-12-29T09:09:40.000Z",
+    "level": "INFO",
+    "service": "ops-monitor",
+    "correlation_id": "req-auth-rec-7",
+    "message": "AuthAnomaly alert cleared on auth-service"
+  },
+  {
+    "timestamp": "2026-12-29T09:09:55.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-rec-8",
+    "message": "Authenticated API request completed status=200 duration_ms=29"
+  },
+  {
+    "timestamp": "2026-12-29T09:10:10.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-9",
+    "message": "Token verification service healthy; active kid=key-2026-12"
+  },
+  {
+    "timestamp": "2026-12-29T09:10:25.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-10",
+    "message": "Security audit event logged for temporary block on 198.51.100.42"
+  },
+  {
+    "timestamp": "2026-12-29T09:10:40.000Z",
+    "level": "INFO",
+    "service": "api-gateway",
+    "correlation_id": "req-auth-rec-11",
+    "message": "Post-mitigation probe passed HTTP 200"
+  },
+  {
+    "timestamp": "2026-12-29T09:10:55.000Z",
+    "level": "INFO",
+    "service": "auth-service",
+    "correlation_id": "req-auth-rec-12",
+    "message": "Baseline auth telemetry nominal"
+  }
+]
