@@ -83,7 +83,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for detailed sequence and data-
 
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/<your-username>/tracelens-ai.git
+git clone https://github.com/sujan7710/tracelens-ai.git
 cd tracelens-ai
 
 # 2. Backend virtual environment & dependencies
